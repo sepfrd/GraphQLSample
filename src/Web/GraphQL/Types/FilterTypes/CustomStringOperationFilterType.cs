@@ -10,35 +10,35 @@ public class CustomStringOperationFilterType : StringOperationFilterInputType
             .AllowAnd(false)
             .AllowOr(false)
             .Operation(DefaultFilterOperations.In)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.NotIn)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.GreaterThan)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.NotGreaterThan)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.GreaterThanOrEquals)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.NotGreaterThanOrEquals)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.LowerThan)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.NotLowerThan)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.LowerThanOrEquals)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.NotLowerThanOrEquals)
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.NotEquals)
-            .Ignore();
-
-        descriptor
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.Equals)
-            .Type<StringType>();
-
-        descriptor
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.Contains)
-            .Type<StringType>();
-
-        descriptor
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.StartsWith)
-            .Type<StringType>();
-
-        descriptor
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.EndsWith)
-            .Type<StringType>();
-
-        descriptor
+            .Type<StringType>()
             .Operation(DefaultFilterOperations.NotContains)
             .Type<StringType>();
     }

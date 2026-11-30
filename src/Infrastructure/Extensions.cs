@@ -11,7 +11,6 @@ using Domain.Abstractions;
 using Domain.Entities;
 using Domain.ValueObjects;
 using FluentValidation;
-using FluentValidation.AspNetCore;
 using Humanizer;
 using Infrastructure.Abstractions;
 using Infrastructure.Common.Configurations;
@@ -49,17 +48,12 @@ public static class Extensions
                 .AddScoped<IEmployeeService, EmployeeService>()
                 .AddScoped<IDepartmentService, DepartmentService>()
                 .AddScoped<IProjectService, ProjectService>()
-                .AddFluentValidation()
                 .AddMongoDb(appOptions.MongoDbOptions)
                 .AddSingleton<IMappingService, MappingService>()
+                .AddValidatorsFromAssemblyContaining<UserDtoValidator>(ServiceLifetime.Singleton)
                 .AddScoped<IAuthenticationService, AuthenticationService>()
                 .AddAuth(appOptions.JwtOptions);
         }
-
-        private IServiceCollection AddFluentValidation() =>
-            services
-                .AddFluentValidationAutoValidation()
-                .AddValidatorsFromAssemblyContaining<UserDtoValidator>();
 
         private IServiceCollection AddMongoDb(MongoDbOptions mongoDbOptions)
         {

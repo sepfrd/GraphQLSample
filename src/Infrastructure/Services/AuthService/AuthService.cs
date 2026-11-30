@@ -58,7 +58,7 @@ public class AuthService : IAuthService
     {
         if (IsLoggedIn())
         {
-            return DomainResult<string>.Failure(new Error(MessageConstants.AlreadyLoggedIn), StatusCodes.Status400BadRequest);
+            return DomainResult<string>.Failure(new Error(MessageConstants.AlreadyLoggedIn), ResultStatusCodes.BadRequest);
         }
 
         var users = await _userRepository.GetAllAsync(
@@ -69,14 +69,14 @@ public class AuthService : IAuthService
 
         if (user is null)
         {
-            return DomainResult<string>.Failure(new Error(MessageConstants.InvalidCredentials), StatusCodes.Status400BadRequest);
+            return DomainResult<string>.Failure(new Error(MessageConstants.InvalidCredentials), ResultStatusCodes.BadRequest);
         }
 
         var isPasswordValid = ValidatePassword(loginDto.Password, user.PasswordHash);
 
         if (!isPasswordValid)
         {
-            return DomainResult<string>.Failure(new Error(MessageConstants.InvalidCredentials), StatusCodes.Status400BadRequest);
+            return DomainResult<string>.Failure(new Error(MessageConstants.InvalidCredentials), ResultStatusCodes.BadRequest);
         }
 
         var jwt = GenerateAuthToken(user, cancellationToken);
@@ -95,7 +95,7 @@ public class AuthService : IAuthService
         {
             return DomainResult<UserDto>.Failure(
                 AuthErrors.PropertyNotUnique(nameof(SignupDto.Username), signupDto.Username),
-                StatusCodes.Status400BadRequest);
+                ResultStatusCodes.BadRequest);
         }
 
         var isEmailValid = !(await _userRepository.GetAllAsync(
@@ -107,7 +107,7 @@ public class AuthService : IAuthService
         {
             return DomainResult<UserDto>.Failure(
                 AuthErrors.PropertyNotUnique(nameof(SignupDto.Email), signupDto.Email),
-                StatusCodes.Status400BadRequest);
+                ResultStatusCodes.BadRequest);
         }
 
         var user = new User
@@ -122,12 +122,12 @@ public class AuthService : IAuthService
 
         if (createdUser is null)
         {
-            return DomainResult<UserDto>.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult<UserDto>.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
-        var userDto = _mappingService.Map<User, UserDto>(createdUser);
+        var userDto = _mappingService.Map<User, UserDto>(createdUser)!;
 
-        return DomainResult<UserDto>.Success(userDto, StatusCodes.Status201Created);
+        return DomainResult<UserDto>.Success(userDto, ResultStatusCodes.Created);
     }
 
     public string GenerateAuthToken(User user, CancellationToken cancellationToken = default)

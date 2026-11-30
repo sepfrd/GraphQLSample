@@ -10,19 +10,27 @@ public class CustomIntOperationFilterType : IntOperationFilterInputType
             .AllowAnd(false)
             .AllowOr(false)
             .Operation(DefaultFilterOperations.In)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.NotIn)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.GreaterThan)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.NotGreaterThan)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.GreaterThanOrEquals)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.NotGreaterThanOrEquals)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.LowerThan)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.NotLowerThan)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.LowerThanOrEquals)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.NotLowerThanOrEquals)
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.NotEquals)
-            .Ignore();
-
-        descriptor
+            .Type<IntType>()
             .Operation(DefaultFilterOperations.Equals)
             .Type<IntType>();
     }

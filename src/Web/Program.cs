@@ -22,7 +22,7 @@ Log.Logger = new LoggerConfiguration()
         })
     .CreateBootstrapLogger();
 
-Log.Logger.Information("Application setup started.");
+Log.Logger.Information("Application setup started");
 
 try
 {
@@ -68,13 +68,7 @@ try
         {
             endpoints
                 .MapGraphQL()
-                .WithOptions(new GraphQLServerOptions
-                {
-                    Tool =
-                    {
-                        Enable = false
-                    }
-                });
+                .WithOptions(options => options.Tool.Enable = false);
 
             endpoints.MapHealthChecks("/health");
         })

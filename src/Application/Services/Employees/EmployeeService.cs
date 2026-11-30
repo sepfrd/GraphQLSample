@@ -8,7 +8,6 @@ using Application.Services.Projects.Dtos;
 using Domain.Abstractions;
 using Domain.Entities;
 using Domain.ValueObjects;
-using Microsoft.AspNetCore.Http;
 
 namespace Application.Services.Employees;
 
@@ -38,21 +37,21 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
 
         if (department is null)
         {
-            return DomainResult<EmployeeDto>.Failure(EmployeeErrors.InvalidDepartmentId, StatusCodes.Status400BadRequest);
+            return DomainResult<EmployeeDto>.Failure(EmployeeErrors.InvalidDepartmentId, ResultStatusCodes.BadRequest);
         }
 
         var entity = _mappingService.Map<CreateEmployeeDto, Employee>(dto);
 
-        entity.DepartmentId = department.Id;
+        entity!.DepartmentId = department.Id;
 
         var createdEntity = await _employeeRepository.CreateAsync(entity, cancellationToken: cancellationToken);
 
         if (createdEntity is null)
         {
-            return DomainResult<EmployeeDto>.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult<EmployeeDto>.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
-        var responseDto = _mappingService.Map<Employee, EmployeeDto>(createdEntity);
+        var responseDto = _mappingService.Map<Employee, EmployeeDto>(createdEntity)!;
 
         return DomainResult<EmployeeDto>.Success(responseDto);
     }
@@ -65,7 +64,7 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
         {
             return DomainResult<IEnumerable<ProjectDto>>.Failure(
                 Errors.NotFoundById(nameof(Employee), employeeId),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         if (employee.ProjectIds.Count == 0)
@@ -77,7 +76,7 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
             project => employee.ProjectIds.Contains(project.Id),
             cancellationToken);
 
-        var projectDtos = _mappingService.Map<IEnumerable<Project>, IEnumerable<ProjectDto>>(projects);
+        var projectDtos = _mappingService.Map<IEnumerable<Project>, IEnumerable<ProjectDto>>(projects)!;
 
         return DomainResult<IEnumerable<ProjectDto>>.Success(projectDtos);
     }
@@ -90,12 +89,12 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
         {
             return DomainResult<DepartmentDto>.Failure(
                 Errors.NotFoundById(nameof(Employee), employeeId),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         var department = await _departmentRepository.GetByIdAsync(employee.DepartmentId, cancellationToken);
 
-        var departmentDto = _mappingService.Map<Department, DepartmentDto>(department);
+        var departmentDto = _mappingService.Map<Department, DepartmentDto>(department)!;
 
         return DomainResult<DepartmentDto>.Success(departmentDto);
     }
@@ -108,7 +107,7 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
         {
             return DomainResult<EmployeeDto>.Failure(
                 Errors.NotFoundById(nameof(Employee), dto.Id),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         if
@@ -118,7 +117,7 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
              employee.Info.BirthDate == dto.BirthDate &&
              employee.Skills.ToHashSet().SetEquals(dto.Skills))
         {
-            return DomainResult<EmployeeDto>.Failure(Errors.IdenticalValues, StatusCodes.Status400BadRequest);
+            return DomainResult<EmployeeDto>.Failure(Errors.IdenticalValues, ResultStatusCodes.BadRequest);
         }
 
         _mappingService.Map(dto, employee);
@@ -130,10 +129,10 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
 
         if (updatedEntity is null)
         {
-            return DomainResult<EmployeeDto>.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult<EmployeeDto>.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
-        var responseDto = _mappingService.Map<Employee, EmployeeDto>(updatedEntity);
+        var responseDto = _mappingService.Map<Employee, EmployeeDto>(updatedEntity)!;
 
         return DomainResult<EmployeeDto>.Success(responseDto);
     }
@@ -146,19 +145,19 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
         {
             return DomainResult.Failure(
                 Errors.NotFoundById(nameof(Employee), employeeId),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         if (employee.DepartmentId == newDepartmentId)
         {
-            return DomainResult.Failure(Errors.IdenticalValues, StatusCodes.Status400BadRequest);
+            return DomainResult.Failure(Errors.IdenticalValues, ResultStatusCodes.BadRequest);
         }
 
         var department = await _departmentRepository.GetByIdAsync(newDepartmentId, cancellationToken);
 
         if (department is null)
         {
-            return DomainResult.Failure(EmployeeErrors.InvalidDepartmentId, StatusCodes.Status400BadRequest);
+            return DomainResult.Failure(EmployeeErrors.InvalidDepartmentId, ResultStatusCodes.BadRequest);
         }
 
         employee.DepartmentId = department.Id;
@@ -169,7 +168,7 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
 
         if (updatedEmployee is null)
         {
-            return DomainResult.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
         return DomainResult.Success();
@@ -183,19 +182,19 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
         {
             return DomainResult.Failure(Errors
                     .NotFoundById(nameof(Employee), employeeId),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         var project = await _projectRepository.GetByIdAsync(projectId, cancellationToken);
 
         if (project is null)
         {
-            return DomainResult.Failure(EmployeeErrors.InvalidProjectId, StatusCodes.Status400BadRequest);
+            return DomainResult.Failure(EmployeeErrors.InvalidProjectId, ResultStatusCodes.BadRequest);
         }
 
         if (!employee.ProjectIds.Add(projectId))
         {
-            return DomainResult.Failure(EmployeeErrors.ProjectAlreadyAssigned, StatusCodes.Status400BadRequest);
+            return DomainResult.Failure(EmployeeErrors.ProjectAlreadyAssigned, ResultStatusCodes.BadRequest);
         }
 
         project.EmployeeIds.Add(employeeId);
@@ -208,7 +207,7 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
 
         if (updatedEmployee is null || updatedProject is null)
         {
-            return DomainResult.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
         return DomainResult.Success();
@@ -220,19 +219,19 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
 
         if (employee is null)
         {
-            return DomainResult.Failure(Errors.NotFoundById(nameof(Employee), employeeId), StatusCodes.Status404NotFound);
+            return DomainResult.Failure(Errors.NotFoundById(nameof(Employee), employeeId), ResultStatusCodes.NotFound);
         }
 
         var project = await _projectRepository.GetByIdAsync(projectId, cancellationToken);
 
         if (project is null)
         {
-            return DomainResult.Failure(EmployeeErrors.InvalidProjectId, StatusCodes.Status400BadRequest);
+            return DomainResult.Failure(EmployeeErrors.InvalidProjectId, ResultStatusCodes.BadRequest);
         }
 
         if (!employee.ProjectIds.Remove(projectId))
         {
-            return DomainResult.Failure(EmployeeErrors.ProjectNotAssigned, StatusCodes.Status400BadRequest);
+            return DomainResult.Failure(EmployeeErrors.ProjectNotAssigned, ResultStatusCodes.BadRequest);
         }
 
         project.EmployeeIds.Remove(employeeId);
@@ -245,7 +244,7 @@ public class EmployeeService : ServiceBase<Employee, EmployeeDto>, IEmployeeServ
 
         if (updatedEmployee is null || updatedProject is null)
         {
-            return DomainResult.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
         return DomainResult.Success();

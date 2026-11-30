@@ -6,7 +6,6 @@ using Application.Services.Employees.Dtos;
 using Application.Services.Projects.Dtos;
 using Domain.Abstractions;
 using Domain.Entities;
-using Microsoft.AspNetCore.Http;
 
 namespace Application.Services.Projects;
 
@@ -29,16 +28,16 @@ public class ProjectService : ServiceBase<Project, ProjectDto>, IProjectService
 
     public async Task<DomainResult<ProjectDto>> CreateOneAsync(CreateProjectDto dto, CancellationToken cancellationToken = default)
     {
-        var entity = _mappingService.Map<CreateProjectDto, Project>(dto);
+        var entity = _mappingService.Map<CreateProjectDto, Project>(dto)!;
 
         var createdEntity = await _projectRepository.CreateAsync(entity, cancellationToken: cancellationToken);
 
         if (createdEntity is null)
         {
-            return DomainResult<ProjectDto>.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult<ProjectDto>.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
-        var responseDto = _mappingService.Map<Project, ProjectDto>(createdEntity);
+        var responseDto = _mappingService.Map<Project, ProjectDto>(createdEntity)!;
 
         return DomainResult<ProjectDto>.Success(responseDto);
     }
@@ -51,7 +50,7 @@ public class ProjectService : ServiceBase<Project, ProjectDto>, IProjectService
         {
             return DomainResult<IEnumerable<EmployeeDto>>.Failure(
                 Errors.NotFoundById(nameof(Project), projectId),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         if (project.EmployeeIds.Count == 0)
@@ -63,7 +62,7 @@ public class ProjectService : ServiceBase<Project, ProjectDto>, IProjectService
             employee => project.EmployeeIds.Contains(employee.Id),
             cancellationToken);
 
-        var employeeDtos = _mappingService.Map<IEnumerable<Employee>, IEnumerable<EmployeeDto>>(employees);
+        var employeeDtos = _mappingService.Map<IEnumerable<Employee>, IEnumerable<EmployeeDto>>(employees)!;
 
         return DomainResult<IEnumerable<EmployeeDto>>.Success(employeeDtos);
     }
@@ -76,12 +75,12 @@ public class ProjectService : ServiceBase<Project, ProjectDto>, IProjectService
         {
             return DomainResult<EmployeeDto>.Failure(
                 Errors.NotFoundById(nameof(Project), projectId),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         var manager = await _employeeRepository.GetByIdAsync(project.ManagerId, cancellationToken);
 
-        var employeeDto = _mappingService.Map<Employee, EmployeeDto>(manager);
+        var employeeDto = _mappingService.Map<Employee, EmployeeDto>(manager)!;
 
         return DomainResult<EmployeeDto>.Success(employeeDto);
     }
@@ -94,13 +93,13 @@ public class ProjectService : ServiceBase<Project, ProjectDto>, IProjectService
         {
             return DomainResult<ProjectDto>.Failure(
                 Errors.NotFoundById(nameof(Project), dto.Id),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         if (string.Equals(project.Name, dto.NewName, StringComparison.InvariantCultureIgnoreCase) &&
             string.Equals(project.Description, dto.NewDescription, StringComparison.InvariantCultureIgnoreCase))
         {
-            return DomainResult<ProjectDto>.Failure(Errors.IdenticalValues, StatusCodes.Status400BadRequest);
+            return DomainResult<ProjectDto>.Failure(Errors.IdenticalValues, ResultStatusCodes.BadRequest);
         }
 
         _mappingService.Map(dto, project);
@@ -111,10 +110,10 @@ public class ProjectService : ServiceBase<Project, ProjectDto>, IProjectService
 
         if (updatedEntity is null)
         {
-            return DomainResult<ProjectDto>.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult<ProjectDto>.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
-        var responseDto = _mappingService.Map<Project, ProjectDto>(updatedEntity);
+        var responseDto = _mappingService.Map<Project, ProjectDto>(updatedEntity)!;
 
         return DomainResult<ProjectDto>.Success(responseDto);
     }

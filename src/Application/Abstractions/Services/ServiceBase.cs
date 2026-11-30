@@ -2,7 +2,6 @@ using System.Linq.Expressions;
 using Application.Abstractions.Repositories;
 using Application.Common;
 using Domain.Abstractions;
-using Microsoft.AspNetCore.Http;
 
 namespace Application.Abstractions.Services;
 
@@ -25,7 +24,7 @@ public abstract class ServiceBase<TEntity, TDto> : IServiceBase<TEntity, TDto>
     {
         var entities = await _repository.GetAllAsync(filterExpression, cancellationToken);
 
-        var dtos = _mappingService.Map<IEnumerable<TEntity>, IEnumerable<TDto>>(entities);
+        var dtos = _mappingService.Map<IEnumerable<TEntity>, IEnumerable<TDto>>(entities)!;
 
         return dtos;
     }
@@ -36,10 +35,10 @@ public abstract class ServiceBase<TEntity, TDto> : IServiceBase<TEntity, TDto>
 
         if (entity is null)
         {
-            return DomainResult<TDto>.Failure(Errors.NotFound, StatusCodes.Status404NotFound);
+            return DomainResult<TDto>.Failure(Errors.NotFound, ResultStatusCodes.NotFound);
         }
 
-        var dto = _mappingService.Map<TEntity, TDto>(entity);
+        var dto = _mappingService.Map<TEntity, TDto>(entity)!;
 
         return DomainResult<TDto>.Success(dto);
     }
@@ -50,14 +49,14 @@ public abstract class ServiceBase<TEntity, TDto> : IServiceBase<TEntity, TDto>
 
         if (entity is null)
         {
-            return DomainResult.Failure(Errors.NotFound, StatusCodes.Status404NotFound);
+            return DomainResult.Failure(Errors.NotFound, ResultStatusCodes.NotFound);
         }
 
         var deletedEntity = await _repository.DeleteOneAsync(entity, cancellationToken);
 
         if (deletedEntity is null)
         {
-            return DomainResult.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
         return DomainResult.Success();

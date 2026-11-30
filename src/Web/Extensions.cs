@@ -83,6 +83,7 @@ public static class Extensions
                     options.ApplyCostDefaults = appOptions.GraphQLOptions.ApplyCostDefaults;
                     options.DefaultResolverCost = appOptions.GraphQLOptions.DefaultResolverCost;
                 })
+                .ModifyOptions(options => options.EnableSemanticIntrospection = false)
                 .DisableIntrospection(false);
 
             return services;

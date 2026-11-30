@@ -6,7 +6,6 @@ using Application.Services.Departments.Dtos;
 using Application.Services.Employees.Dtos;
 using Domain.Abstractions;
 using Domain.Entities;
-using Microsoft.AspNetCore.Http;
 
 namespace Application.Services.Departments;
 
@@ -29,16 +28,16 @@ public class DepartmentService : ServiceBase<Department, DepartmentDto>, IDepart
 
     public async Task<DomainResult<DepartmentDto>> CreateOneAsync(CreateDepartmentDto dto, CancellationToken cancellationToken = default)
     {
-        var department = _mappingService.Map<CreateDepartmentDto, Department>(dto);
+        var department = _mappingService.Map<CreateDepartmentDto, Department>(dto)!;
 
         var createdEntity = await _departmentRepository.CreateAsync(department, cancellationToken: cancellationToken);
 
         if (createdEntity is null)
         {
-            return DomainResult<DepartmentDto>.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult<DepartmentDto>.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
-        var responseDto = _mappingService.Map<Department, DepartmentDto>(createdEntity);
+        var responseDto = _mappingService.Map<Department, DepartmentDto>(createdEntity)!;
 
         return DomainResult<DepartmentDto>.Success(responseDto);
     }
@@ -51,14 +50,14 @@ public class DepartmentService : ServiceBase<Department, DepartmentDto>, IDepart
         {
             return DomainResult<IEnumerable<EmployeeDto>>.Failure(
                 Errors.NotFoundById(nameof(Department), departmentId),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         var employees = await _employeeRepository.GetAllAsync(
             employee => employee.DepartmentId == departmentId,
             cancellationToken);
 
-        var employeeDtos = _mappingService.Map<IEnumerable<Employee>, IEnumerable<EmployeeDto>>(employees);
+        var employeeDtos = _mappingService.Map<IEnumerable<Employee>, IEnumerable<EmployeeDto>>(employees)!;
 
         return DomainResult<IEnumerable<EmployeeDto>>.Success(employeeDtos);
     }
@@ -71,13 +70,13 @@ public class DepartmentService : ServiceBase<Department, DepartmentDto>, IDepart
         {
             return DomainResult<DepartmentDto>.Failure(
                 Errors.NotFoundById(nameof(Department), dto.Id),
-                StatusCodes.Status404NotFound);
+                ResultStatusCodes.NotFound);
         }
 
         if (string.Equals(department.Name, dto.NewName, StringComparison.InvariantCultureIgnoreCase) &&
             string.Equals(department.Description, dto.NewDescription, StringComparison.InvariantCultureIgnoreCase))
         {
-            return DomainResult<DepartmentDto>.Failure(Errors.IdenticalValues, StatusCodes.Status400BadRequest);
+            return DomainResult<DepartmentDto>.Failure(Errors.IdenticalValues, ResultStatusCodes.BadRequest);
         }
 
         _mappingService.Map(dto, department);
@@ -88,10 +87,10 @@ public class DepartmentService : ServiceBase<Department, DepartmentDto>, IDepart
 
         if (updatedEntity is null)
         {
-            return DomainResult<DepartmentDto>.Failure(Errors.InternalServerError, StatusCodes.Status500InternalServerError);
+            return DomainResult<DepartmentDto>.Failure(Errors.InternalServerError, ResultStatusCodes.InternalServerError);
         }
 
-        var responseDto = _mappingService.Map<Department, DepartmentDto>(updatedEntity);
+        var responseDto = _mappingService.Map<Department, DepartmentDto>(updatedEntity)!;
 
         return DomainResult<DepartmentDto>.Success(responseDto);
     }
