@@ -15,7 +15,7 @@ A sample .NET web application demonstrating GraphQL with HotChocolate, using Cle
 
 ### Prerequisites
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 - [Docker](https://www.docker.com/)
 
 ### Installation
@@ -52,7 +52,7 @@ GraphQLSample/
 
 ## 🛠️ Technologies Used
 
-- **.NET 9**
+- **.NET 11**
 - **MongoDB**
 - **GraphQL (HotChocolate)**
 - **MediatR**
